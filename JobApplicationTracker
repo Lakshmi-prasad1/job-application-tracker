@@ -1,0 +1,71 @@
+import csv
+import os
+
+FILE_NAME = "applications.csv"
+
+def load_applications():
+    applications = []
+    if os.path.exists(FILE_NAME):
+        with open(FILE_NAME, mode='r', newline='') as file:
+            reader = csv.DictReader(file)
+            applications = list(reader)
+    return applications
+
+def save_applications(applications):
+    with open(FILE_NAME, mode='w', newline='') as file:
+        fieldnames = ['Company', 'Job', 'Status']
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        for app in applications:
+            writer.writerow(app)
+
+def add_application(applications):
+    company = input("Enter Company Name: ")
+    job = input("Enter Job Title: ")
+    status = input("Enter Status (Applied/Interview/Offer): ")
+    applications.append({'Company': company, 'Job': job, 'Status': status})
+    save_applications(applications)
+    print("Application added!")
+
+def view_applications(applications):
+    if not applications:
+        print("No applications found.")
+        return
+    for idx, app in enumerate(applications, start=1):
+        print(f"{idx}. {app['Company']} | {app['Job']} | {app['Status']}")
+
+def update_status(applications):
+    view_applications(applications)
+    index = int(input("Enter application number to update: ")) - 1
+    if 0 <= index < len(applications):
+        new_status = input("Enter new status: ")
+        applications[index]['Status'] = new_status
+        save_applications(applications)
+        print("Status updated!")
+    else:
+        print("Invalid application number.")
+
+def main():
+    applications = load_applications()
+    while True:
+        print("\n--- Job Application Tracker ---")
+        print("1. Add Application")
+        print("2. View Applications")
+        print("3. Update Status")
+        print("0. Exit")
+        choice = input("Enter choice: ")
+
+        if choice == '1':
+            add_application(applications)
+        elif choice == '2':
+            view_applications(applications)
+        elif choice == '3':
+            update_status(applications)
+        elif choice == '0':
+            print("Exiting...")
+            break
+        else:
+            print("Invalid choice!")
+
+if __name__ == "__main__":
+    main()
